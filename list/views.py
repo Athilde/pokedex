@@ -1,3 +1,5 @@
+import unicodedata
+
 import requests
 from django.core.paginator import Paginator
 from django.http import Http404
@@ -14,6 +16,19 @@ def getPokemonList(limit=251):
     response = requests.get(f"{API_URL}?limit={limit}&offset=0", timeout=10)
     response.raise_for_status()
     return response.json()["results"]
+
+
+# Removes accents and normalizes text for case-insensitive name searches.
+# @param text: Text to normalize.
+# @return The normalized text.
+def normalizeText(text):
+    normalizedText = unicodedata.normalize("NFD", text.casefold())
+    return "".join(
+        character
+        for character in normalizedText
+        if unicodedata.category(character) != "Mn"
+    )
+
 
 # Displays Pokémon in pages with a configurable size.
 # @param request: The Django HTTP request.
@@ -47,9 +62,10 @@ def searchPokemon(request):
         else:
             results = []
     else: # Contains names
+        normalizedQuery = normalizeText(query)
         results = [
             item for item in pokemon
-            if query.lower() in item["name"].lower()
+            if normalizedQuery in normalizeText(item["name"])
         ]
 
     return render(
