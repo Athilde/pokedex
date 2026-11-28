@@ -1,0 +1,78 @@
+.page {
+    padding: 48px 20px;
+}
+
+.site-shell {
+    width: min(100%, 1080px);
+    margin: 0 auto;
+}
+
+.hero,
+.content-panel,
+.detail-panel,
+.error-panel {
+    border: 1px solid rgba(255, 247, 225, 0.62);
+    background:
+        radial-gradient(ellipse at 50% 0, rgba(255, 255, 255, 0.78), transparent 32rem),
+        var(--paper);
+    box-shadow: var(--shadow);
+}
+
+.hero {
+    position: relative;
+    overflow: hidden;
+    padding: 32px 48px 42px;
+    border-radius: 22px 22px 7px 7px;
+    text-align: center;
+}
+
+.hero::before,
+.hero::after {
+    position: absolute;
+    top: 50%;
+    color: rgba(160, 112, 47, 0.24);
+    font-size: 4rem;
+    transform: translateY(-50%);
+}
+
+.hero::before {
+    left: 7%;
+    content: "✧";
+}
+
+.hero::after {
+    right: 7%;
+    content: "✧";
+}
+
+.content-panel {
+    margin-top: 20px;
+    padding: 32px;
+    border-radius: 7px 7px 18px 18px;
+}
+
+.detail-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+    padding: 0 5px;
+}
+
+.detail-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 38px;
+    padding: clamp(24px, 5vw, 54px);
+    border-radius: 18px;
+}
+
+.error-panel {
+    display: grid;
+    justify-items: center;
+    max-width: 650px;
+    margin: 12vh auto 0;
+    padding: 54px 32px;
+    border-radius: 18px;
+    text-align: center;
+}

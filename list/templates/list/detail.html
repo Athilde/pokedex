@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'list/css/style.css' %}">
+    <title>{{ pokemon.name|title }} - Le bestiaire</title>
+</head>
+<body class="page">
+    <main class="site-shell">
+        <header class="detail-header">
+            <a class="brand" href="{% url 'pokemon_list' %}">
+                <span class="brand-mark" aria-hidden="true">✦</span>
+                <span>Le bestiaire</span>
+            </a>
+            <a class="back-link" href="{% url 'pokemon_list' %}">← Retour au registre</a>
+        </header>
+
+        <article class="detail-panel">
+            <section class="pokemon-portrait">
+                <p class="eyebrow">Fiche de créature</p>
+                <h1>{{ pokemon.name|title }}</h1>
+                {% if image %}
+                    <div class="image-frame">
+                        <img src="{{ image }}" alt="Illustration de {{ pokemon.name }}">
+                    </div>
+                {% else %}
+                    <div class="image-frame image-placeholder">Illustration indisponible</div>
+                {% endif %}
+                <div class="type-list" aria-label="Types">
+                    {% for item in pokemon.types %}
+                        <span class="type-badge">{{ item.type.name|title }}</span>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <section class="stats-section">
+                <p class="eyebrow">Caractéristiques</p>
+                <h2>Statistiques</h2>
+                <ul class="stats-grid">
+                    <li><span>PV</span><strong>{{ stats.hp }}</strong></li>
+                    <li><span>Attaque</span><strong>{{ stats.attack }}</strong></li>
+                    <li><span>Défense</span><strong>{{ stats.defense }}</strong></li>
+                    <li><span>Attaque spéciale</span><strong>{{ stats.special_attack }}</strong></li>
+                    <li><span>Défense spéciale</span><strong>{{ stats.special_defense }}</strong></li>
+                    <li><span>Vitesse</span><strong>{{ stats.speed }}</strong></li>
+                </ul>
+            </section>
+        </article>
+
+        <footer class="site-footer">Données fournies par PokeAPI.</footer>
+    </main>
+</body>
+</html>

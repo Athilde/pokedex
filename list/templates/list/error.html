@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'list/css/style.css' %}">
+    <title>PokéAPI indisponible - Le bestiaire</title>
+</head>
+<body class="page">
+    <main class="site-shell">
+        <section class="error-panel">
+            <span class="error-icon" aria-hidden="true">!</span>
+            <p class="eyebrow">Le grimoire reste silencieux</p>
+            <h1>PokéAPI est indisponible</h1>
+            <p>Impossible de récupérer les données pour le moment. Réessaie plus tard.</p>
+            <a class="button" href="{% url 'pokemon_list' %}">Retour au Pokédex</a>
+        </section>
+    </main>
+</body>
+</html>
