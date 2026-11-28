@@ -15,7 +15,16 @@ API_URL = "https://pokeapi.co/api/v2/pokemon"
 def getPokemonList(limit=251):
     response = requests.get(f"{API_URL}?limit={limit}&offset=0", timeout=10)
     response.raise_for_status()
-    return response.json()["results"]
+    pokemonList = response.json()["results"]
+
+    for pokemon in pokemonList:
+        pokemonId = pokemon["url"].rstrip("/").split("/")[-1]
+        pokemon["image"] = (
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/"
+            f"sprites/pokemon/other/official-artwork/{pokemonId}.png"
+        )
+
+    return pokemonList
 
 
 # Removes accents and normalizes text for case-insensitive name searches.
