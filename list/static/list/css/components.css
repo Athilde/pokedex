@@ -213,6 +213,37 @@ button:hover,
     border-top: 1px solid var(--line);
 }
 
+.page-jump {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted-ink);
+    font-size: 0.88rem;
+}
+
+.page-jump input {
+    width: 68px;
+    min-height: 40px;
+    padding: 7px 9px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    color: var(--forest-dark);
+    background: var(--paper);
+    font: inherit;
+}
+
+.page-jump button {
+    min-height: 40px;
+    padding: 8px 13px;
+}
+
+.detail-pagination {
+    grid-column: 1 / -1;
+    margin: 0 0 -10px;
+    padding: 0;
+    border: 0;
+}
+
 .button--secondary {
     min-height: 40px;
     padding: 8px 14px;
@@ -223,6 +254,11 @@ button:hover,
 
 .button--secondary:hover {
     color: #fff8e9;
+}
+
+.button--disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
 }
 
 .empty-state {

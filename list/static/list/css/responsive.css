@@ -77,6 +77,12 @@
         flex-wrap: wrap;
     }
 
+    .page-jump {
+        order: -1;
+        width: 100%;
+        justify-content: center;
+    }
+
     .page-indicator {
         order: -1;
         width: 100%;

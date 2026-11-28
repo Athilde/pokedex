@@ -18,6 +18,19 @@
         </header>
 
         <article class="detail-panel">
+            <nav class="pagination detail-pagination" aria-label="Navigation entre les Pokémon">
+                {% if previousPokemonId %}
+                    <a class="button button--secondary" href="{% url 'pokemon_detail' previousPokemonId %}">← Pokémon précédent</a>
+                {% else %}
+                    <span class="button button--secondary button--disabled" aria-disabled="true">← Pokémon précédent</span>
+                {% endif %}
+                {% if nextPokemonId %}
+                    <a class="button button--secondary" href="{% url 'pokemon_detail' nextPokemonId %}">Pokémon suivant →</a>
+                {% else %}
+                    <span class="button button--secondary button--disabled" aria-disabled="true">Pokémon suivant →</span>
+                {% endif %}
+            </nav>
+
             <section class="pokemon-portrait">
                 <p class="eyebrow">Fiche de créature</p>
                 <h1>{{ pokemon.name|title }}</h1>

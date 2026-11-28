@@ -62,9 +62,17 @@
                 {% else %}
                     <span></span>
                 {% endif %}
-                    <span class="page-indicator">Page {{ page.number }} sur {{ page.paginator.num_pages }}</span>
+                    <form class="page-jump" method="get" action="">
+                        <label for="page-number">Page</label>
+                        <input id="page-number" name="page" type="number" min="1"
+                               max="{{ page.paginator.num_pages }}" value="{{ page.number }}">
+                        <span>sur {{ page.paginator.num_pages }}</span>
+                        <button type="submit">Aller</button>
+                    </form>
                 {% if page.has_next %}
                     <a class="button button--secondary" href="?page={{ page.next_page_number }}">Suivant →</a>
+                {% else %}
+                    <span></span>
                 {% endif %}
                 </nav>
         {% else %}
