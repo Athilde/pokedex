@@ -27,12 +27,16 @@
     }
 
     .pokemon-card {
-        min-height: 116px;
-        padding: 15px;
+        min-height: 205px;
+        padding: 12px;
     }
 
     .pokemon-link {
         font-size: 1.05rem;
+    }
+
+    .pokemon-image-frame img {
+        height: 130px;
     }
 
     .detail-header {

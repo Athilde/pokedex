@@ -43,10 +43,14 @@
                 {% for item in page %}
                     <li class="pokemon-card">
                         <span class="card-ornament" aria-hidden="true">✧</span>
-                        <span class="card-label">Créature du registre</span>
                         <a class="pokemon-link" href="{% url 'pokemon_detail' item.name %}">
-                            <span class="pokemon-name">{{ item.name|title }}</span>
-                            <span class="card-arrow" aria-hidden="true">→</span>
+                            <span class="pokemon-image-frame">
+                                <img src="{{ item.image }}" alt="" loading="lazy">
+                            </span>
+                            <span class="pokemon-card-footer">
+                                <span class="pokemon-name">{{ item.name|title }}</span>
+                                <span class="card-arrow" aria-hidden="true">→</span>
+                            </span>
                         </a>
                     </li>
                 {% endfor %}
@@ -69,10 +73,14 @@
                     {% for item in pokemon_list %}
                     <li class="pokemon-card">
                         <span class="card-ornament" aria-hidden="true">✧</span>
-                        <span class="card-label">Créature du registre</span>
                         <a class="pokemon-link" href="{% url 'pokemon_detail' item.name %}">
-                            <span class="pokemon-name">{{ item.name|title }}</span>
-                            <span class="card-arrow" aria-hidden="true">→</span>
+                            <span class="pokemon-image-frame">
+                                <img src="{{ item.image }}" alt="" loading="lazy">
+                            </span>
+                            <span class="pokemon-card-footer">
+                                <span class="pokemon-name">{{ item.name|title }}</span>
+                                <span class="card-arrow" aria-hidden="true">→</span>
+                            </span>
                         </a>
                     </li>
                     {% endfor %}
