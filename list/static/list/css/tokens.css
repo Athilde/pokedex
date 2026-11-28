@@ -1,0 +1,15 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Marcellus&display=swap");
+
+:root {
+    color-scheme: light;
+    --ink: #382d26;
+    --muted-ink: #76675a;
+    --paper: #fff8e9;
+    --paper-deep: #f0dfbd;
+    --gold: #c28a38;
+    --gold-dark: #875b22;
+    --forest: #355a46;
+    --forest-dark: #254333;
+    --line: rgba(105, 75, 43, 0.24);
+    --shadow: 0 24px 70px rgba(20, 33, 25, 0.28);
+}
