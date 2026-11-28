@@ -108,6 +108,7 @@ def pokemonDetail(request, identifier):
     sprites = pokemon["sprites"]
     officialArtwork = sprites.get("other", {}).get("official-artwork", {})
     image = officialArtwork.get("front_default") or sprites.get("front_default")
+    pokemonId = pokemon["id"]
 
     return render(
         request,
@@ -118,5 +119,7 @@ def pokemonDetail(request, identifier):
             "image": image,
             "height": pokemon["height"] / 10,
             "weight": pokemon["weight"] / 10,
+            "previousPokemonId": pokemonId - 1 if pokemonId > 1 else None,
+            "nextPokemonId": pokemonId + 1 if pokemonId < 251 else None,
         },
     )
