@@ -16,7 +16,11 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
+from list import views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('', views.pokemonList, name='pokemon_list'),
+    path('search/', views.searchPokemon, name='pokemon_search'),
+    path('pokemon/<str:identifier>/', views.pokemonDetail, name='pokemon_detail'),
 ]

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'list/css/style.css' %}">
+    <title>Le bestiaire Pokémon</title>
+</head>
+<body class="page">
+    <main class="site-shell">
+        <header class="hero">
+            <a class="brand" href="{% url 'pokemon_list' %}">
+                <span class="brand-mark" aria-hidden="true">✦</span>
+                <span>Le bestiaire</span>
+            </a>
+            <p class="eyebrow">Chroniques des créatures</p>
+            <h1>Le grand Pokédex</h1>
+            <p class="hero-copy">Partez à la rencontre des 251 premiers Pokémon.</p>
+
+            <form class="search-form" action="{% url 'pokemon_search' %}" method="get">
+                <label class="visually-hidden" for="search">Rechercher par nom ou numéro</label>
+                <input id="search" name="q" value="{{ query }}" placeholder="Nom ou numéro du Pokémon">
+                <button type="submit">Rechercher</button>
+            </form>
+        </header>
+
+        <section class="content-panel" aria-labelledby="list-title">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">Le registre</p>
+                    <h2 id="list-title">{% if query %}Résultats de recherche{% else %}Créatures répertoriées{% endif %}</h2>
+                </div>
+                {% if page %}
+                    <span class="result-count">{{ page.paginator.count }} créatures</span>
+                {% elif query %}
+                    <span class="result-count">{{ pokemon_list|length }} résultat{{ pokemon_list|length|pluralize:"s" }}</span>
+                {% endif %}
+            </div>
+
+            {% if page %}
+                <ul class="pokemon-grid">
+                {% for item in page %}
+                    <li class="pokemon-card">
+                        <span class="card-ornament" aria-hidden="true">✧</span>
+                        <span class="card-label">Créature du registre</span>
+                        <a class="pokemon-link" href="{% url 'pokemon_detail' item.name %}">
+                            <span class="pokemon-name">{{ item.name|title }}</span>
+                            <span class="card-arrow" aria-hidden="true">→</span>
+                        </a>
+                    </li>
+                {% endfor %}
+                </ul>
+
+                <nav class="pagination" aria-label="Pagination">
+                {% if page.has_previous %}
+                    <a class="button button--secondary" href="?page={{ page.previous_page_number }}">← Précédent</a>
+                {% else %}
+                    <span></span>
+                {% endif %}
+                    <span class="page-indicator">Page {{ page.number }} sur {{ page.paginator.num_pages }}</span>
+                {% if page.has_next %}
+                    <a class="button button--secondary" href="?page={{ page.next_page_number }}">Suivant →</a>
+                {% endif %}
+                </nav>
+        {% else %}
+            {% if pokemon_list %}
+                <ul class="pokemon-grid">
+                    {% for item in pokemon_list %}
+                    <li class="pokemon-card">
+                        <span class="card-ornament" aria-hidden="true">✧</span>
+                        <span class="card-label">Créature du registre</span>
+                        <a class="pokemon-link" href="{% url 'pokemon_detail' item.name %}">
+                            <span class="pokemon-name">{{ item.name|title }}</span>
+                            <span class="card-arrow" aria-hidden="true">→</span>
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
+            {% elif query %}
+                <p class="empty-state">Aucune créature ne correspond à cette recherche.</p>
+            {% endif %}
+        {% endif %}
+        </section>
+
+        <footer class="site-footer">Un atlas des créatures, alimenté par PokeAPI.</footer>
+    </main>
+</body>
+</html>
