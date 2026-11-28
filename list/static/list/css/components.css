@@ -304,6 +304,34 @@ button:hover,
     margin-bottom: 22px;
 }
 
+.measurements {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+    margin: 0 0 14px;
+}
+
+.measurements div {
+    padding: 12px 15px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: rgba(246, 233, 206, 0.72);
+}
+
+.measurements dt {
+    margin-bottom: 4px;
+    color: var(--muted-ink);
+    font-size: 0.82rem;
+}
+
+.measurements dd {
+    margin: 0;
+    color: var(--forest-dark);
+    font-family: "Marcellus", Georgia, serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
 .stats-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -334,6 +362,84 @@ button:hover,
     color: var(--forest-dark);
     font-family: "Marcellus", Georgia, serif;
     font-size: 1.45rem;
+}
+
+.pokemon-cry {
+    margin-top: 24px;
+}
+
+.pokemon-cry h3 {
+    margin: 0 0 10px;
+    color: var(--forest-dark);
+    font-family: "Marcellus", Georgia, serif;
+    font-size: 1.1rem;
+    font-weight: 400;
+}
+
+.pokemon-audio {
+    display: none;
+}
+
+.audio-button {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 13px;
+    padding: 11px 15px;
+    border-color: rgba(37, 67, 51, 0.35);
+    border-radius: 12px;
+    background: linear-gradient(135deg, #416d53, var(--forest-dark));
+    box-shadow: 0 5px 13px rgba(37, 67, 51, 0.2);
+    text-align: left;
+}
+
+.audio-button:hover {
+    background: linear-gradient(135deg, #4c7e60, #2c503b);
+    box-shadow: 0 8px 18px rgba(37, 67, 51, 0.26);
+    transform: translateY(-2px);
+}
+
+.audio-button-icon {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    place-items: center;
+    border: 1px solid rgba(255, 248, 233, 0.35);
+    border-radius: 50%;
+    color: var(--forest-dark);
+    background: #f3dfb8;
+    font-size: 0.9rem;
+}
+
+.audio-button-copy {
+    display: grid;
+    gap: 3px;
+}
+
+.audio-button-label {
+    font-size: 0.95rem;
+}
+
+.audio-button-caption {
+    color: rgba(255, 248, 233, 0.72);
+    font-size: 0.72rem;
+    font-weight: 400;
+}
+
+.audio-message {
+    min-height: 1.2em;
+    margin: 8px 0 0;
+    color: #9c3d2c;
+    font-size: 0.82rem;
+}
+
+.pokemon-cry.is-playing .audio-button-icon {
+    color: #fff8e9;
+    background: var(--gold-dark);
+}
+
+.pokemon-cry.is-playing .audio-button-caption {
+    color: #f3dfb8;
 }
 
 .error-panel h1 {

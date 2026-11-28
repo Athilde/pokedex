@@ -38,6 +38,16 @@
             <section class="stats-section">
                 <p class="eyebrow">Caractéristiques</p>
                 <h2>Statistiques</h2>
+                <dl class="measurements">
+                    <div>
+                        <dt>Taille</dt>
+                        <dd>{{ height|floatformat:1 }} m</dd>
+                    </div>
+                    <div>
+                        <dt>Poids</dt>
+                        <dd>{{ weight|floatformat:1 }} kg</dd>
+                    </div>
+                </dl>
                 <ul class="stats-grid">
                     <li><span>PV</span><strong>{{ stats.hp }}</strong></li>
                     <li><span>Attaque</span><strong>{{ stats.attack }}</strong></li>
@@ -46,10 +56,26 @@
                     <li><span>Défense spéciale</span><strong>{{ stats.special_defense }}</strong></li>
                     <li><span>Vitesse</span><strong>{{ stats.speed }}</strong></li>
                 </ul>
+
+                {% if pokemon.cries.latest %}
+                    <div class="pokemon-cry" data-audio-player>
+                        <h3>Cri du Pokémon</h3>
+                        <audio class="pokemon-audio" preload="none" src="{{ pokemon.cries.latest }}"></audio>
+                        <button class="audio-button" type="button" data-audio-toggle aria-pressed="false">
+                            <span class="audio-button-icon" data-audio-icon aria-hidden="true">▶</span>
+                            <span class="audio-button-copy">
+                                <span class="audio-button-label" data-audio-label>Écouter le cri</span>
+                                <span class="audio-button-caption">Son officiel du Pokémon</span>
+                            </span>
+                        </button>
+                        <p class="audio-message" data-audio-message role="status" aria-live="polite"></p>
+                    </div>
+                {% endif %}
             </section>
         </article>
 
         <footer class="site-footer">Données fournies par PokeAPI.</footer>
     </main>
+    <script src="{% static 'list/js/audio-player.js' %}" defer></script>
 </body>
 </html>

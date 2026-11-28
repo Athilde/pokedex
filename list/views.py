@@ -112,5 +112,11 @@ def pokemonDetail(request, identifier):
     return render(
         request,
         "list/detail.html",
-        {"pokemon": pokemon, "stats": stats, "image": image},
+        {
+            "pokemon": pokemon,
+            "stats": stats,
+            "image": image,
+            "height": pokemon["height"] / 10,
+            "weight": pokemon["weight"] / 10,
+        },
     )
