@@ -51,8 +51,8 @@ def startBattle(teamOne: Team, teamTwo: Team) -> Battle:
         raise ValidationError("A team cannot battle against itself.")
 
     teams = (
-        (1, teamOne.get_members_for_battle()),
-        (2, teamTwo.get_members_for_battle()),
+        (1, teamOne.getMembersForBattle()),
+        (2, teamTwo.getMembersForBattle()),
     )
 
     battle = Battle(team_one=teamOne, team_two=teamTwo)
@@ -82,7 +82,7 @@ def startBattle(teamOne: Team, teamTwo: Team) -> Battle:
 
 
 # Finds the first living fighter on a side in team order.
-def _activeFighter(battle: Battle, side: int) -> Optional[BattlePokemon]:
+def activeFighter(battle: Battle, side: int) -> Optional[BattlePokemon]:
     return (
         BattlePokemon.objects.select_for_update()
         .filter(battle=battle, side=side, current_hp__gt=0)
@@ -102,8 +102,8 @@ def performTurn(battleId: int) -> BattleTurn:
 
     attackingSide = battle.current_side
     defendingSide = 2 if attackingSide == 1 else 1
-    attacker = _activeFighter(battle, attackingSide)
-    defender = _activeFighter(battle, defendingSide)
+    attacker = activeFighter(battle, attackingSide)
+    defender = activeFighter(battle, defendingSide)
 
     if attacker is None or defender is None:
         raise ValidationError(

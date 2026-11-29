@@ -51,9 +51,9 @@ def searchPokemon(request):
         request,
         "list/index.html",
         {
-            "pokemon_list": results,
+            "pokemonList": results,
             "query": query,
-            "has_pokemon": Pokemon.objects.exists(),
+            "hasPokemon": Pokemon.objects.exists(),
         },
     )
 
@@ -111,13 +111,13 @@ def teamCreate(request):
     return render(
         request,
         "list/team_form.html",
-        {"form": form, "page_title": "Créer une équipe"},
+        {"form": form, "pageTitle": "Créer une équipe"},
     )
 
 
 # Updates a team's name, owner, and ordered Pokémon.
-def teamEdit(request, team_id):
-    team = get_object_or_404(Team, pk=team_id, is_ai=False)
+def teamEdit(request, teamId):
+    team = get_object_or_404(Team, pk=teamId, is_ai=False)
     form = TeamForm(
         request.POST if request.method == "POST" else None,
         team=team,
@@ -129,13 +129,13 @@ def teamEdit(request, team_id):
     return render(
         request,
         "list/team_form.html",
-        {"form": form, "page_title": "Modifier l’équipe", "team": team},
+        {"form": form, "pageTitle": "Modifier l’équipe", "team": team},
     )
 
 
 # Confirms deletion before removing a team and its members.
-def teamDelete(request, team_id):
-    team = get_object_or_404(Team, pk=team_id, is_ai=False)
+def teamDelete(request, teamId):
+    team = get_object_or_404(Team, pk=teamId, is_ai=False)
     if request.method == "POST":
         team.delete()
         return redirect("team_list")
@@ -153,25 +153,25 @@ def battleCreate(request):
             with transaction.atomic():
                 aiTeam = (
                     createRandomAiTeam()
-                    if form.cleaned_data["ai_mode"] == "random"
-                    else form.cleaned_data["ai_team"]
+                    if form.cleaned_data["aiMode"] == "random"
+                    else form.cleaned_data["aiTeam"]
                 )
                 battle = startBattle(
-                    form.cleaned_data["player_team"],
+                    form.cleaned_data["playerTeam"],
                     aiTeam,
                 )
         except ValidationError as error:
             form.add_error(None, "; ".join(error.messages))
         else:
-            return redirect("battle_detail", battle_id=battle.pk)
+            return redirect("battle_detail", battleId=battle.pk)
 
     return render(
         request,
         "list/battle_setup.html",
         {
             "form": form,
-            "hasPlayerTeams": form.fields["player_team"].queryset.exists(),
-            "hasAiTeams": form.fields["ai_team"].queryset.exists(),
+            "hasPlayerTeams": form.fields["playerTeam"].queryset.exists(),
+            "hasAiTeams": form.fields["aiTeam"].queryset.exists(),
         },
     )
 
@@ -184,26 +184,26 @@ def twoPlayerBattleCreate(request):
     if request.method == "POST" and form.is_valid():
         try:
             battle = startBattle(
-                form.cleaned_data["team_one"],
-                form.cleaned_data["team_two"],
+                form.cleaned_data["teamOne"],
+                form.cleaned_data["teamTwo"],
             )
         except ValidationError as error:
             form.add_error(None, "; ".join(error.messages))
         else:
-            return redirect("battle_detail", battle_id=battle.pk)
+            return redirect("battle_detail", battleId=battle.pk)
 
     return render(
         request,
         "list/battle_two_player_setup.html",
         {
             "form": form,
-            "hasTeams": form.fields["team_one"].queryset.count() >= 2,
+            "hasTeams": form.fields["teamOne"].queryset.count() >= 2,
         },
     )
 
 
 # Displays both rosters, current HP, and the latest attack result.
-def battleDetail(request, battle_id):
+def battleDetail(request, battleId):
     battle = get_object_or_404(
         Battle.objects.select_related(
             "team_one", "team_two", "winner"
@@ -215,7 +215,7 @@ def battleDetail(request, battle_id):
                 ),
             ),
         ),
-        pk=battle_id,
+        pk=battleId,
     )
     fighters = list(battle.fighters.all())
     teamOneFighters = [fighter for fighter in fighters if fighter.side == 1]
@@ -254,16 +254,16 @@ def battleDetail(request, battle_id):
 
 # Executes the current player's turn and lets the AI answer when appropriate.
 @require_POST
-def battleTurn(request, battle_id):
+def battleTurn(request, battleId):
     battle = get_object_or_404(
         Battle.objects.select_related("team_two"),
-        pk=battle_id,
+        pk=battleId,
     )
     if battle.status != "in_progress" or (
         battle.team_two.is_ai and battle.current_side != 1
     ):
         messages.error(request, "Ce n’est pas à vous de jouer.")
-        return redirect("battle_detail", battle_id=battle.pk)
+        return redirect("battle_detail", battleId=battle.pk)
 
     try:
         with transaction.atomic():
@@ -275,4 +275,4 @@ def battleTurn(request, battle_id):
     except ValidationError as error:
         messages.error(request, "; ".join(error.messages))
 
-    return redirect("battle_detail", battle_id=battle.pk)
+    return redirect("battle_detail", battleId=battle.pk)

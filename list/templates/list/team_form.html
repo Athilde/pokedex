@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     {% load static %}
     <link rel="stylesheet" href="{% static 'list/css/style.css' %}">
-    <title>{{ page_title }} - Le bestiaire</title>
+    <title>{{ pageTitle }} - Le bestiaire</title>
 </head>
 <body class="page">
     <main class="site-shell">
@@ -19,7 +19,7 @@
 
         <section class="content-panel team-form-panel" aria-labelledby="team-form-title">
             <p class="eyebrow">Composition d’escouade</p>
-            <h1 id="team-form-title">{{ page_title }}</h1>
+            <h1 id="team-form-title">{{ pageTitle }}</h1>
             <p class="team-form-intro">
                 Choisissez cinq numéros Pokédex différents, compris entre 1 et 251.
                 <a href="{% url 'pokemon_list' %}">Consultez le Pokédex</a> pour trouver leurs numéros.
@@ -37,16 +37,16 @@
                     {{ form.name.errors }}
                 </div>
                 <div class="team-form-field">
-                    {{ form.owner_name.label_tag }}
-                    {{ form.owner_name }}
-                    {{ form.owner_name.errors }}
+                    {{ form.ownerName.label_tag }}
+                    {{ form.ownerName }}
+                    {{ form.ownerName.errors }}
                 </div>
 
                 <fieldset class="pokemon-fields">
                     <legend>Les cinq Pokémon</legend>
                     <div class="pokemon-fields-grid">
                         {% for field in form %}
-                            {% if field.name|slice:":8" == "pokemon_" %}
+                            {% if field.name|slice:":7" == "pokemon" %}
                                 <div class="team-form-field">
                                     {{ field.label_tag }}
                                     {{ field }}

@@ -24,11 +24,11 @@ class Command(BaseCommand):
         if not 1 <= limit <= 251:
             raise CommandError("--limit must be between 1 and 251.")
 
-        pokemon_data = []
-        for pokedex_id in range(1, limit + 1):
+        pokemonData = []
+        for pokedexId in range(1, limit + 1):
             try:
                 response = requests.get(
-                    f"{API_URL}/{pokedex_id}/",
+                    f"{API_URL}/{pokedexId}/",
                     timeout=15,
                 )
                 response.raise_for_status()
@@ -38,7 +38,7 @@ class Command(BaseCommand):
                 artwork = (
                     sprites.get("other", {}).get("official-artwork", {})
                 )
-                image_url = (
+                imageUrl = (
                     artwork.get("front_default")
                     or sprites.get("front_default")
                     or ""
@@ -48,11 +48,11 @@ class Command(BaseCommand):
                     for entry in data["stats"]
                 }
 
-                pokemon_data.append(
+                pokemonData.append(
                     {
-                        "pokedex_id": pokedex_id,
+                        "pokedex_id": pokedexId,
                         "name": data["name"],
-                        "image_url": image_url,
+                        "image_url": imageUrl,
                         "types": [
                             entry["type"]["name"] for entry in data["types"]
                         ],
@@ -73,14 +73,14 @@ class Command(BaseCommand):
                 TypeError,
             ) as error:
                 raise CommandError(
-                    f"Could not import Pokémon #{pokedex_id}: {error}"
+                    f"Could not import Pokémon #{pokedexId}: {error}"
                 ) from error
 
         with transaction.atomic():
-            for pokemon in pokemon_data:
-                pokedex_id = pokemon.pop("pokedex_id")
+            for pokemon in pokemonData:
+                pokedexId = pokemon.pop("pokedex_id")
                 Pokemon.objects.update_or_create(
-                    pokedex_id=pokedex_id,
+                    pokedex_id=pokedexId,
                     defaults=pokemon,
                 )
 
