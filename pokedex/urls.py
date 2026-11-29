@@ -26,6 +26,7 @@ urlpatterns = [
     path('teams/<int:team_id>/edit/', views.teamEdit, name='team_edit'),
     path('teams/<int:team_id>/delete/', views.teamDelete, name='team_delete'),
     path('battle/', views.battleCreate, name='battle_create'),
+    path('battle/two-players/', views.twoPlayerBattleCreate, name='two_player_battle_create'),
     path('battle/<int:battle_id>/', views.battleDetail, name='battle_detail'),
     path('battle/<int:battle_id>/turn/', views.battleTurn, name='battle_turn'),
     path('search/', views.searchPokemon, name='pokemon_search'),

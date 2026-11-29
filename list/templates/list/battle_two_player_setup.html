@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'list/css/style.css' %}">
+    <title>Combat à deux joueurs - Le bestiaire</title>
+</head>
+<body class="page">
+    <main class="site-shell">
+        <header class="detail-header">
+            <a class="brand" href="{% url 'pokemon_list' %}">
+                <span class="brand-mark" aria-hidden="true">✦</span>
+                <span>Le bestiaire</span>
+            </a>
+            <a class="back-link" href="{% url 'team_list' %}">← Retour aux équipes</a>
+        </header>
+
+        <section class="content-panel team-form-panel" aria-labelledby="battle-setup-title">
+            <p class="eyebrow">Combat entre joueurs</p>
+            <h1 id="battle-setup-title">Préparer le combat</h1>
+            <p class="team-form-intro">
+                Choisissez une équipe pour chaque joueur. Le joueur 1 commence,
+                puis les joueurs attaquent à tour de rôle.
+            </p>
+
+            {% if not hasTeams %}
+                <p class="empty-state">
+                    Créez deux équipes avant de lancer un combat.
+                    <a href="{% url 'team_create' %}">Créer une équipe</a>
+                </p>
+            {% endif %}
+
+            <form method="post" class="team-form">
+                {% csrf_token %}
+                {% if form.non_field_errors %}
+                    <div class="form-errors" role="alert">{{ form.non_field_errors }}</div>
+                {% endif %}
+
+                <div class="team-form-field">
+                    {{ form.team_one.label_tag }}
+                    {{ form.team_one }}
+                    {{ form.team_one.errors }}
+                </div>
+                <div class="team-form-field">
+                    {{ form.team_two.label_tag }}
+                    {{ form.team_two }}
+                    {{ form.team_two.errors }}
+                </div>
+
+                <div class="team-actions">
+                    <button type="submit" {% if not hasTeams %}disabled{% endif %}>
+                        Lancer le combat
+                    </button>
+                    <a class="button button--secondary" href="{% url 'team_list' %}">
+                        Annuler
+                    </a>
+                </div>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

@@ -10,8 +10,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from .battleEngine import createRandomAiTeam, performTurn, startBattle
-from .forms import BattleSetupForm, TeamForm
-from .models import Battle, BattlePokemon, Pokemon, Team, TeamMember
+from .forms import BattleSetupForm, TeamForm, TwoPlayerBattleSetupForm
+from .models import Battle, BattlePokemon, BattleTurn, Pokemon, Team, TeamMember
 
 
 # Removes accents and normalizes text for case-insensitive name searches.
@@ -176,7 +176,33 @@ def battleCreate(request):
     )
 
 
-# Displays both rosters and current HP.
+# Creates a battle between two player-owned teams.
+def twoPlayerBattleCreate(request):
+    form = TwoPlayerBattleSetupForm(
+        request.POST if request.method == "POST" else None
+    )
+    if request.method == "POST" and form.is_valid():
+        try:
+            battle = startBattle(
+                form.cleaned_data["team_one"],
+                form.cleaned_data["team_two"],
+            )
+        except ValidationError as error:
+            form.add_error(None, "; ".join(error.messages))
+        else:
+            return redirect("battle_detail", battle_id=battle.pk)
+
+    return render(
+        request,
+        "list/battle_two_player_setup.html",
+        {
+            "form": form,
+            "hasTeams": form.fields["team_one"].queryset.count() >= 2,
+        },
+    )
+
+
+# Displays both rosters, current HP, and the latest attack result.
 def battleDetail(request, battle_id):
     battle = get_object_or_404(
         Battle.objects.select_related(
@@ -203,6 +229,10 @@ def battleDetail(request, battle_id):
         for fighter in fighters:
             fighter.is_active = fighter is activeFighter
 
+    lastTurn = battle.turns.select_related(
+        "attacker__pokemon", "defender__pokemon"
+    ).order_by("-turn_number").first()
+
     return render(
         request,
         "list/battle_detail.html",
@@ -210,31 +240,38 @@ def battleDetail(request, battle_id):
             "battle": battle,
             "teamOneFighters": teamOneFighters,
             "teamTwoFighters": teamTwoFighters,
+            "lastTurn": lastTurn,
+            "canPlay": (
+                battle.status == "in_progress"
+                and (
+                    not battle.team_two.is_ai
+                    or battle.current_side == 1
+                )
+            ),
         },
     )
 
 
-# Executes the player's turn, then lets the AI take one turn if it can.
+# Executes the current player's turn and lets the AI answer when appropriate.
 @require_POST
 def battleTurn(request, battle_id):
     battle = get_object_or_404(
         Battle.objects.select_related("team_two"),
         pk=battle_id,
     )
-    if (
-        battle.status != "in_progress"
-        or not battle.team_two.is_ai
-        or battle.current_side != 1
+    if battle.status != "in_progress" or (
+        battle.team_two.is_ai and battle.current_side != 1
     ):
-        messages.error(request, "Ce combat n’attend pas un tour du joueur.")
+        messages.error(request, "Ce n’est pas à vous de jouer.")
         return redirect("battle_detail", battle_id=battle.pk)
 
     try:
         with transaction.atomic():
             performTurn(battle.pk)
-            battle.refresh_from_db()
-            if battle.status == "in_progress" and battle.current_side == 2:
-                performTurn(battle.pk)
+            if battle.team_two.is_ai:
+                battle.refresh_from_db()
+                if battle.status == "in_progress" and battle.current_side == 2:
+                    performTurn(battle.pk)
     except ValidationError as error:
         messages.error(request, "; ".join(error.messages))
 

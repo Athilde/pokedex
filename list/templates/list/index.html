@@ -23,6 +23,9 @@
             <a class="button button--secondary team-nav-link" href="{% url 'battle_create' %}">
                 Combattre l’IA
             </a>
+            <a class="button button--secondary team-nav-link" href="{% url 'two_player_battle_create' %}">
+                Combat 2 joueurs
+            </a>
 
             <form class="search-form" action="{% url 'pokemon_search' %}" method="get">
                 <label class="visually-hidden" for="search">Rechercher par nom ou numéro</label>

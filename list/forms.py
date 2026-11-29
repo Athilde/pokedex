@@ -37,6 +37,23 @@ class BattleSetupForm(forms.Form):
         return cleaned_data
 
 
+class TwoPlayerBattleSetupForm(forms.Form):
+    team_one = forms.ModelChoiceField(
+        queryset=Team.objects.none(),
+        label="Équipe du joueur 1",
+    )
+    team_two = forms.ModelChoiceField(
+        queryset=Team.objects.none(),
+        label="Équipe du joueur 2",
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        teams = Team.objects.filter(is_ai=False)
+        self.fields["team_one"].queryset = teams
+        self.fields["team_two"].queryset = teams
+
+
 class TeamForm(forms.Form):
     name = forms.CharField(label="Nom de l’équipe", max_length=100)
     owner_name = forms.CharField(

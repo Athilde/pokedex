@@ -31,7 +31,7 @@
                 <p class="battle-result">
                     Combat terminé — victoire de {{ battle.winner.name }} !
                 </p>
-            {% else %}
+            {% elif battle.team_two.is_ai %}
                 <p class="battle-turn-status">
                     {% if battle.current_side == 1 %}
                         À vous de jouer. Le tour de l’IA suivra automatiquement.
@@ -39,11 +39,32 @@
                         L’IA est en train de choisir son action.
                     {% endif %}
                 </p>
+            {% else %}
+                <p class="battle-turn-status">
+                    {% if battle.current_side == 1 %}
+                        Au joueur 1 de jouer.
+                    {% else %}
+                        Au joueur 2 de jouer.
+                    {% endif %}
+                </p>
+            {% endif %}
+
+            {% if lastTurn %}
+                <p class="battle-result" role="status">
+                    {{ lastTurn.attacker.pokemon.name|title }} inflige
+                    {{ lastTurn.damage }} dégâts à
+                    {{ lastTurn.defender.pokemon.name|title }}.
+                    PV restants : {{ lastTurn.defender_hp_after }}.
+                </p>
             {% endif %}
 
             <div class="battle-teams">
-                <section class="battle-team" aria-labelledby="player-team-title">
-                    <h2 id="player-team-title">{{ battle.team_one.name }}</h2>
+                <section class="battle-team" aria-labelledby="team-one-title">
+                    <h2 id="team-one-title">
+                        {% if battle.team_two.is_ai %}{{ battle.team_one.name }}{% else %}
+                            Joueur 1 — {{ battle.team_one.name }}
+                        {% endif %}
+                    </h2>
                     <p class="battle-owner">{{ battle.team_one.owner_name }}</p>
                     <ul class="battle-roster">
                         {% for fighter in teamOneFighters %}
@@ -68,9 +89,15 @@
                     </ul>
                 </section>
 
-                <section class="battle-team" aria-labelledby="ai-team-title">
-                    <h2 id="ai-team-title">{{ battle.team_two.name }}</h2>
-                    <p class="battle-owner">IA</p>
+                <section class="battle-team" aria-labelledby="team-two-title">
+                    <h2 id="team-two-title">
+                        {% if battle.team_two.is_ai %}{{ battle.team_two.name }}{% else %}
+                            Joueur 2 — {{ battle.team_two.name }}
+                        {% endif %}
+                    </h2>
+                    <p class="battle-owner">
+                        {% if battle.team_two.is_ai %}IA{% else %}{{ battle.team_two.owner_name }}{% endif %}
+                    </p>
                     <ul class="battle-roster">
                         {% for fighter in teamTwoFighters %}
                             <li class="battle-fighter{% if fighter.is_active %} battle-fighter--active{% endif %}{% if fighter.current_hp == 0 %} battle-fighter--defeated{% endif %}">
@@ -95,10 +122,16 @@
                 </section>
             </div>
 
-            {% if battle.status == "in_progress" and battle.current_side == 1 and battle.team_two.is_ai %}
+            {% if canPlay %}
                 <form method="post" action="{% url 'battle_turn' battle.id %}" class="battle-turn-form">
                     {% csrf_token %}
-                    <button type="submit">Attaquer</button>
+                    <button type="submit">
+                        {% if battle.team_two.is_ai %}Attaquer{% elif battle.current_side == 1 %}
+                            Joueur 1 attaque
+                        {% else %}
+                            Joueur 2 attaque
+                        {% endif %}
+                    </button>
                 </form>
             {% endif %}
         </section>
