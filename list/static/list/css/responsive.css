@@ -16,6 +16,22 @@
         padding: 22px 17px;
     }
 
+    .team-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .team-card {
+        padding: 16px;
+    }
+
+    .pokemon-fields-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .team-actions > * {
+        flex: 1 1 auto;
+    }
+
     .section-heading {
         align-items: start;
         flex-direction: column;

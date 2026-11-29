@@ -21,6 +21,10 @@ from list import views
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', views.pokemonList, name='pokemon_list'),
+    path('teams/', views.teamList, name='team_list'),
+    path('teams/create/', views.teamCreate, name='team_create'),
+    path('teams/<int:team_id>/edit/', views.teamEdit, name='team_edit'),
+    path('teams/<int:team_id>/delete/', views.teamDelete, name='team_delete'),
     path('search/', views.searchPokemon, name='pokemon_search'),
     path('pokemon/<str:identifier>/', views.pokemonDetail, name='pokemon_detail'),
 ]

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'list/css/style.css' %}">
+    <title>Supprimer {{ team.name }} - Le bestiaire</title>
+</head>
+<body class="page">
+    <main class="site-shell">
+        <header class="detail-header">
+            <a class="brand" href="{% url 'pokemon_list' %}">
+                <span class="brand-mark" aria-hidden="true">✦</span>
+                <span>Le bestiaire</span>
+            </a>
+            <a class="back-link" href="{% url 'team_list' %}">← Retour aux équipes</a>
+        </header>
+
+        <section class="content-panel delete-panel" aria-labelledby="delete-title">
+            <p class="eyebrow">Suppression</p>
+            <h1 id="delete-title">Supprimer « {{ team.name }} » ?</h1>
+            <p>Cette action supprimera également les Pokémon associés à cette équipe.</p>
+            <form method="post" class="team-actions">
+                {% csrf_token %}
+                <button class="button--danger" type="submit">Confirmer la suppression</button>
+                <a class="button button--secondary" href="{% url 'team_list' %}">Annuler</a>
+            </form>
+        </section>
+    </main>
+</body>
+</html>
