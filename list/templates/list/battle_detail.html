@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'list/css/style.css' %}">
+    <title>Combat - Le bestiaire</title>
+</head>
+<body class="page">
+    <main class="site-shell">
+        <header class="detail-header">
+            <a class="brand" href="{% url 'pokemon_list' %}">
+                <span class="brand-mark" aria-hidden="true">✦</span>
+                <span>Le bestiaire</span>
+            </a>
+            <a class="back-link" href="{% url 'team_list' %}">← Retour aux équipes</a>
+        </header>
+
+        <section class="content-panel battle-panel" aria-labelledby="battle-title">
+            <p class="eyebrow">Combat Pokémon</p>
+            <h1 id="battle-title" class="battle-title">
+                {{ battle.team_one.name }} contre {{ battle.team_two.name }}
+            </h1>
+
+            {% for message in messages %}
+                <p class="battle-message" role="status">{{ message }}</p>
+            {% endfor %}
+
+            {% if battle.status == "finished" %}
+                <p class="battle-result">
+                    Combat terminé — victoire de {{ battle.winner.name }} !
+                </p>
+            {% elif battle.team_two.is_ai %}
+                <p class="battle-turn-status">
+                    {% if battle.current_side == 1 %}
+                        À vous de jouer. Le tour de l’IA suivra automatiquement.
+                    {% else %}
+                        L’IA est en train de choisir son action.
+                    {% endif %}
+                </p>
+            {% else %}
+                <p class="battle-turn-status">
+                    {% if battle.current_side == 1 %}
+                        Au joueur 1 de jouer.
+                    {% else %}
+                        Au joueur 2 de jouer.
+                    {% endif %}
+                </p>
+            {% endif %}
+
+            {% if lastTurn %}
+                <p class="battle-result" role="status">
+                    {{ lastTurn.attacker.pokemon.name|title }} inflige
+                    {{ lastTurn.damage }} dégâts à
+                    {{ lastTurn.defender.pokemon.name|title }}.
+                    PV restants : {{ lastTurn.defender_hp_after }}.
+                </p>
+            {% endif %}
+
+            <div class="battle-teams">
+                <section class="battle-team" aria-labelledby="team-one-title">
+                    <h2 id="team-one-title">
+                        {% if battle.team_two.is_ai %}{{ battle.team_one.name }}{% else %}
+                            Joueur 1 — {{ battle.team_one.name }}
+                        {% endif %}
+                    </h2>
+                    <p class="battle-owner">{{ battle.team_one.owner_name }}</p>
+                    <ul class="battle-roster">
+                        {% for fighter in teamOneFighters %}
+                            <li class="battle-fighter{% if fighter.is_active %} battle-fighter--active{% endif %}{% if fighter.current_hp == 0 %} battle-fighter--defeated{% endif %}">
+                                {% if fighter.pokemon.image_url %}
+                                    <img src="{{ fighter.pokemon.image_url }}" alt="">
+                                {% endif %}
+                                <div class="battle-fighter-info">
+                                    <strong>
+                                        {{ fighter.pokemon.name|title }}
+                                        {% if fighter.is_active and battle.status == "in_progress" %}
+                                            <span class="battle-active-label">Actif</span>
+                                        {% endif %}
+                                    </strong>
+                                    <progress value="{{ fighter.current_hp }}" max="{{ fighter.max_hp }}">
+                                        {{ fighter.current_hp }} / {{ fighter.max_hp }} PV
+                                    </progress>
+                                    <small>{{ fighter.current_hp }} / {{ fighter.max_hp }} PV</small>
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </section>
+
+                <section class="battle-team" aria-labelledby="team-two-title">
+                    <h2 id="team-two-title">
+                        {% if battle.team_two.is_ai %}{{ battle.team_two.name }}{% else %}
+                            Joueur 2 — {{ battle.team_two.name }}
+                        {% endif %}
+                    </h2>
+                    <p class="battle-owner">
+                        {% if battle.team_two.is_ai %}IA{% else %}{{ battle.team_two.owner_name }}{% endif %}
+                    </p>
+                    <ul class="battle-roster">
+                        {% for fighter in teamTwoFighters %}
+                            <li class="battle-fighter{% if fighter.is_active %} battle-fighter--active{% endif %}{% if fighter.current_hp == 0 %} battle-fighter--defeated{% endif %}">
+                                {% if fighter.pokemon.image_url %}
+                                    <img src="{{ fighter.pokemon.image_url }}" alt="">
+                                {% endif %}
+                                <div class="battle-fighter-info">
+                                    <strong>
+                                        {{ fighter.pokemon.name|title }}
+                                        {% if fighter.is_active and battle.status == "in_progress" %}
+                                            <span class="battle-active-label">Actif</span>
+                                        {% endif %}
+                                    </strong>
+                                    <progress value="{{ fighter.current_hp }}" max="{{ fighter.max_hp }}">
+                                        {{ fighter.current_hp }} / {{ fighter.max_hp }} PV
+                                    </progress>
+                                    <small>{{ fighter.current_hp }} / {{ fighter.max_hp }} PV</small>
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </section>
+            </div>
+
+            {% if canPlay %}
+                <form method="post" action="{% url 'battle_turn' battle.id %}" class="battle-turn-form">
+                    {% csrf_token %}
+                    <button type="submit">
+                        {% if battle.team_two.is_ai %}Attaquer{% elif battle.current_side == 1 %}
+                            Joueur 1 attaque
+                        {% else %}
+                            Joueur 2 attaque
+                        {% endif %}
+                    </button>
+                </form>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>
