@@ -1,5 +1,7 @@
 from django.core.exceptions import ValidationError
+from django.core.management import call_command
 from django.test import TestCase
+from unittest.mock import Mock, patch
 
 from .models import Pokemon, Team, TeamMember
 
@@ -66,6 +68,13 @@ class TeamMemberTests(TestCase):
 
 
 class TeamViewsTests(TestCase):
+    def setUp(self):
+        for pokedex_id in range(1, 7):
+            Pokemon.objects.create(
+                pokedex_id=pokedex_id,
+                name=f"pokemon-{pokedex_id}",
+            )
+
     def team_data(self, **overrides):
         data = {
             "name": "Équipe test",
@@ -91,7 +100,7 @@ class TeamViewsTests(TestCase):
 
         response = self.client.get("/teams/")
         self.assertContains(response, "Équipe test")
-        self.assertContains(response, "Pokémon #001")
+        self.assertContains(response, "Pokemon-1")
 
     def test_create_rejects_duplicate_pokemon(self):
         response = self.client.post(
@@ -106,7 +115,7 @@ class TeamViewsTests(TestCase):
     def test_edit_replaces_team_members(self):
         team = Team.objects.create(name="Ancienne équipe")
         for position, pokedex_id in enumerate(range(1, 6), start=1):
-            pokemon = Pokemon.objects.create(pokedex_id=pokedex_id)
+            pokemon = Pokemon.objects.get(pokedex_id=pokedex_id)
             TeamMember.objects.create(
                 team=team,
                 pokemon=pokemon,
@@ -140,3 +149,72 @@ class TeamViewsTests(TestCase):
         response = self.client.post(f"/teams/{team.pk}/delete/")
         self.assertRedirects(response, "/teams/")
         self.assertFalse(Team.objects.filter(pk=team.pk).exists())
+
+
+class PokemonStorageTests(TestCase):
+    def test_listing_search_and_detail_use_stored_data(self):
+        Pokemon.objects.create(
+            pokedex_id=1,
+            name="bulbasaur",
+            image_url="https://example.com/bulbasaur.png",
+            types=["grass", "poison"],
+            height=7,
+            weight=69,
+            stats={"hp": 45},
+            cry_url="https://example.com/bulbasaur.ogg",
+        )
+
+        response = self.client.get("/")
+        self.assertContains(response, "bulbasaur")
+        self.assertContains(response, "https://example.com/bulbasaur.png")
+
+        response = self.client.get("/search/?q=BULBASÁUR")
+        self.assertContains(response, "bulbasaur")
+
+        response = self.client.get("/pokemon/bulbasaur/")
+        self.assertContains(response, "Grass")
+        self.assertContains(response, "0.7 m")
+        self.assertContains(response, "6.9 kg")
+        self.assertContains(response, "https://example.com/bulbasaur.ogg")
+
+
+class ImportPokemonCommandTests(TestCase):
+    @patch("list.management.commands.import_pokemon.requests.get")
+    def test_import_command_updates_pokemon_without_replacing_primary_key(
+        self,
+        mock_get,
+    ):
+        existing = Pokemon.objects.create(pokedex_id=1)
+        response = Mock()
+        response.json.return_value = {
+            "name": "bulbasaur",
+            "sprites": {
+                "front_default": "https://example.com/bulbasaur.png",
+                "other": {
+                    "official-artwork": {
+                        "front_default": "https://example.com/artwork.png"
+                    }
+                },
+            },
+            "types": [{"type": {"name": "grass"}}],
+            "height": 7,
+            "weight": 69,
+            "stats": [
+                {"stat": {"name": "hp"}, "base_stat": 45},
+            ],
+            "cries": {"latest": "https://example.com/bulbasaur.ogg"},
+        }
+        mock_get.return_value = response
+
+        call_command("import_pokemon", limit=1)
+
+        existing.refresh_from_db()
+        self.assertEqual(existing.name, "bulbasaur")
+        self.assertEqual(existing.image_url, "https://example.com/artwork.png")
+        self.assertEqual(existing.types, ["grass"])
+        self.assertEqual(existing.stats, {"hp": 45})
+        self.assertEqual(existing.cry_url, "https://example.com/bulbasaur.ogg")
+        mock_get.assert_called_once_with(
+            "https://pokeapi.co/api/v2/pokemon/1/",
+            timeout=15,
+        )

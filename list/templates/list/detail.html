@@ -42,8 +42,8 @@
                     <div class="image-frame image-placeholder">Illustration indisponible</div>
                 {% endif %}
                 <div class="type-list" aria-label="Types">
-                    {% for item in pokemon.types %}
-                        <span class="type-badge">{{ item.type.name|title }}</span>
+                    {% for type_name in pokemon.types %}
+                        <span class="type-badge">{{ type_name|title }}</span>
                     {% endfor %}
                 </div>
             </section>
@@ -54,11 +54,15 @@
                 <dl class="measurements">
                     <div>
                         <dt>Taille</dt>
-                        <dd>{{ height|floatformat:1 }} m</dd>
+                        <dd>
+                            {% if height %}{{ height|floatformat:1 }} m{% else %}—{% endif %}
+                        </dd>
                     </div>
                     <div>
                         <dt>Poids</dt>
-                        <dd>{{ weight|floatformat:1 }} kg</dd>
+                        <dd>
+                            {% if weight %}{{ weight|floatformat:1 }} kg{% else %}—{% endif %}
+                        </dd>
                     </div>
                 </dl>
                 <ul class="stats-grid">
@@ -70,10 +74,10 @@
                     <li><span>Vitesse</span><strong>{{ stats.speed }}</strong></li>
                 </ul>
 
-                {% if pokemon.cries.latest %}
+                {% if pokemon.cry_url %}
                     <div class="pokemon-cry" data-audio-player>
                         <h3>Cri du Pokémon</h3>
-                        <audio class="pokemon-audio" preload="none" src="{{ pokemon.cries.latest }}"></audio>
+                        <audio class="pokemon-audio" preload="none" src="{{ pokemon.cry_url }}"></audio>
                         <button class="audio-button" type="button" data-audio-toggle aria-pressed="false">
                             <span class="audio-button-icon" data-audio-icon aria-hidden="true">▶</span>
                             <span class="audio-button-copy">
