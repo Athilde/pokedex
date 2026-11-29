@@ -238,7 +238,6 @@ class BattleTurn(models.Model):
         related_name="received_attacks",
     )
     damage = models.PositiveIntegerField()
-    type_multiplier = models.DecimalField(max_digits=4, decimal_places=2)
     defender_hp_after = models.PositiveSmallIntegerField()
     created_at = models.DateTimeField(auto_now_add=True)
 

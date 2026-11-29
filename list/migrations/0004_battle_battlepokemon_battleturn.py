@@ -47,7 +47,6 @@ class Migration(migrations.Migration):
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
                 ('turn_number', models.PositiveIntegerField()),
                 ('damage', models.PositiveIntegerField()),
-                ('type_multiplier', models.DecimalField(decimal_places=2, max_digits=4)),
                 ('defender_hp_after', models.PositiveSmallIntegerField()),
                 ('created_at', models.DateTimeField(auto_now_add=True)),
                 ('attacker', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='attacks', to='list.battlepokemon')),
