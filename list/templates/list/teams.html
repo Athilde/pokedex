@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'list/css/style.css' %}">
+    <title>Mes équipes - Le bestiaire</title>
+</head>
+<body class="page">
+    <main class="site-shell">
+        <header class="detail-header">
+            <a class="brand" href="{% url 'pokemon_list' %}">
+                <span class="brand-mark" aria-hidden="true">✦</span>
+                <span>Le bestiaire</span>
+            </a>
+            <a class="back-link" href="{% url 'pokemon_list' %}">← Retour au Pokédex</a>
+        </header>
+
+        <section class="content-panel" aria-labelledby="teams-title">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">Les escouades</p>
+                    <h1 id="teams-title">Mes équipes Pokémon</h1>
+                </div>
+                <a class="button" href="{% url 'team_create' %}">Créer une équipe</a>
+            </div>
+
+            {% if teams %}
+                <ul class="team-grid">
+                    {% for team in teams %}
+                        <li class="team-card">
+                            <div class="team-card-heading">
+                                <div>
+                                    <h2>{{ team.name }}</h2>
+                                    <p>Propriétaire : {{ team.owner_name }}</p>
+                                </div>
+                                <span class="team-count">
+                                    {{ team.members.all|length }} / 5
+                                </span>
+                            </div>
+
+                            <ul class="team-pokemon-list">
+                                {% for member in team.members.all %}
+                                    <li>
+                                        <a href="{% url 'pokemon_detail' member.pokemon.pokedex_id %}">
+                                            <img
+                                                src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/{{ member.pokemon.pokedex_id }}.png"
+                                                alt=""
+                                                loading="lazy"
+                                            >
+                                            <span>
+                                                <small>Position {{ member.position }}</small>
+                                                Pokémon #{{ member.pokemon.pokedex_id|stringformat:"03d" }}
+                                            </span>
+                                        </a>
+                                    </li>
+                                {% empty %}
+                                    <li class="team-empty-slot">Aucun Pokémon dans cette équipe.</li>
+                                {% endfor %}
+                            </ul>
+
+                            <div class="team-actions">
+                                <a class="button button--secondary" href="{% url 'team_edit' team.id %}">
+                                    Modifier
+                                </a>
+                                <a class="button button--danger" href="{% url 'team_delete' team.id %}">
+                                    Supprimer
+                                </a>
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="empty-state">
+                    Aucune équipe pour le moment. Créez votre première escouade de cinq Pokémon.
+                </p>
+            {% endif %}
+        </section>
+
+        <footer class="site-footer">Composez vos équipes parmi les 251 premiers Pokémon.</footer>
+    </main>
+</body>
+</html>

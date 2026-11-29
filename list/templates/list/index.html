@@ -17,6 +17,9 @@
             <p class="eyebrow">Chroniques des créatures</p>
             <h1>Le grand Pokédex</h1>
             <p class="hero-copy">Partez à la rencontre des 251 premiers Pokémon.</p>
+            <a class="button button--secondary team-nav-link" href="{% url 'team_list' %}">
+                Gérer mes équipes
+            </a>
 
             <form class="search-form" action="{% url 'pokemon_search' %}" method="get">
                 <label class="visually-hidden" for="search">Rechercher par nom ou numéro</label>

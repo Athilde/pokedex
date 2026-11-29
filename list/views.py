@@ -3,7 +3,11 @@ import unicodedata
 import requests
 from django.core.paginator import Paginator
 from django.http import Http404
-from django.shortcuts import render
+from django.db.models import Prefetch
+from django.shortcuts import get_object_or_404, redirect, render
+
+from .forms import TeamForm
+from .models import Team, TeamMember
 
 
 API_URL = "https://pokeapi.co/api/v2/pokemon"
@@ -123,3 +127,56 @@ def pokemonDetail(request, identifier):
             "nextPokemonId": pokemonId + 1 if pokemonId < 251 else None,
         },
     )
+
+
+# Displays saved teams as cards with their ordered Pokémon.
+def teamList(request):
+    members = TeamMember.objects.select_related("pokemon").order_by("position")
+    teams = Team.objects.prefetch_related(
+        Prefetch("members", queryset=members)
+    ).order_by("-created_at")
+    return render(request, "list/teams.html", {"teams": teams})
+
+
+# Creates a team containing five distinct Pokédex numbers.
+def teamCreate(request):
+    form = TeamForm(
+        request.POST if request.method == "POST" else None
+    )
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        return redirect("team_list")
+
+    return render(
+        request,
+        "list/team_form.html",
+        {"form": form, "page_title": "Créer une équipe"},
+    )
+
+
+# Updates a team's name, owner, and ordered Pokémon.
+def teamEdit(request, team_id):
+    team = get_object_or_404(Team, pk=team_id)
+    form = TeamForm(
+        request.POST if request.method == "POST" else None,
+        team=team,
+    )
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        return redirect("team_list")
+
+    return render(
+        request,
+        "list/team_form.html",
+        {"form": form, "page_title": "Modifier l’équipe", "team": team},
+    )
+
+
+# Confirms deletion before removing a team and its members.
+def teamDelete(request, team_id):
+    team = get_object_or_404(Team, pk=team_id)
+    if request.method == "POST":
+        team.delete()
+        return redirect("team_list")
+
+    return render(request, "list/team_confirm_delete.html", {"team": team})
