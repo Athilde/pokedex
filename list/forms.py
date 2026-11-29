@@ -43,6 +43,7 @@ class TeamForm(forms.Form):
         widget=forms.NumberInput(attrs={"placeholder": "1 à 251"}),
     )
 
+    # Initializes the form and fills it with existing team data when editing.
     def __init__(self, *args, team=None, **kwargs):
         self.team = team
         super().__init__(*args, **kwargs)
@@ -56,26 +57,42 @@ class TeamForm(forms.Form):
                     member.pokemon.pokedex_id
                 )
 
+    # Validates that selected Pokémon are imported and do not appear twice.
     def clean(self):
         cleaned_data = super().clean()
-        selected_ids = [
-            cleaned_data.get(f"pokemon_{position}")
-            for position in range(1, 6)
-        ]
-        selected_ids = [pokemon_id for pokemon_id in selected_ids if pokemon_id]
+        selected_ids = []
+        for position in range(1, 6):
+            pokemon_id = cleaned_data.get(f"pokemon_{position}")
+            if pokemon_id:
+                selected_ids.append(pokemon_id)
 
-        if len(selected_ids) != len(set(selected_ids)):
-            for position in range(1, 6):
-                field_name = f"pokemon_{position}"
-                pokemon_id = cleaned_data.get(field_name)
-                if pokemon_id and selected_ids.count(pokemon_id) > 1:
-                    self.add_error(
-                        field_name,
-                        "Un Pokémon ne peut apparaître qu’une seule fois.",
-                    )
+        imported_ids = set(
+            Pokemon.objects.filter(pokedex_id__in=selected_ids)
+            .exclude(name="")
+            .values_list("pokedex_id", flat=True)
+        )
+
+        # Reject duplicates and Pokémon that have not been imported yet.
+        for position in range(1, 6):
+            field_name = f"pokemon_{position}"
+            pokedex_id = cleaned_data.get(field_name)
+            if not pokedex_id:
+                continue
+            if selected_ids.count(pokedex_id) > 1:
+                self.add_error(
+                    field_name,
+                    "Un Pokémon ne peut apparaître qu’une seule fois.",
+                )
+            elif pokedex_id not in imported_ids:
+                self.add_error(
+                    field_name,
+                    "Ce Pokémon n’est pas encore importé. "
+                    "Lancez « python manage.py import_pokemon ».",
+                )
 
         return cleaned_data
 
+    # Saves the team and its five members as one database transaction.
     @transaction.atomic
     def save(self):
         if not self.is_valid():
@@ -89,7 +106,7 @@ class TeamForm(forms.Form):
         team.members.all().delete()
         for position in range(1, 6):
             pokedex_id = self.cleaned_data[f"pokemon_{position}"]
-            pokemon, _ = Pokemon.objects.get_or_create(pokedex_id=pokedex_id)
+            pokemon = Pokemon.objects.get(pokedex_id=pokedex_id)
             TeamMember.objects.create(
                 team=team,
                 pokemon=pokemon,

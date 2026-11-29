@@ -3,12 +3,19 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
 
-# Stores the Pokédex number used to look up full details in PokeAPI.
+# Stores Pokémon details imported from PokeAPI.
 class Pokemon(models.Model):
     pokedex_id = models.PositiveSmallIntegerField(
         unique=True,
         validators=[MinValueValidator(1), MaxValueValidator(251)],
     )
+    name = models.CharField(max_length=100, blank=True, default="")
+    image_url = models.URLField(blank=True, default="")
+    types = models.JSONField(default=list, blank=True)
+    height = models.PositiveSmallIntegerField(null=True, blank=True)
+    weight = models.PositiveSmallIntegerField(null=True, blank=True)
+    stats = models.JSONField(default=dict, blank=True)
+    cry_url = models.URLField(blank=True, default="")
 
     # Run field validation whenever a Pokémon reference is saved.
     def save(self, *args, **kwargs):
@@ -17,6 +24,8 @@ class Pokemon(models.Model):
 
     # Shows the Pokédex number in a readable format.
     def __str__(self):
+        if self.name:
+            return f"{self.name.title()} (#{self.pokedex_id:03d})"
         return f"Pokémon #{self.pokedex_id:03d}"
 
 

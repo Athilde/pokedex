@@ -45,13 +45,13 @@
                                     <li>
                                         <a href="{% url 'pokemon_detail' member.pokemon.pokedex_id %}">
                                             <img
-                                                src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/{{ member.pokemon.pokedex_id }}.png"
-                                                alt=""
+                                                src="{{ member.pokemon.image_url }}"
+                                                alt="{{ member.pokemon.name }}"
                                                 loading="lazy"
                                             >
                                             <span>
                                                 <small>Position {{ member.position }}</small>
-                                                Pokémon #{{ member.pokemon.pokedex_id|stringformat:"03d" }}
+                                                {{ member.pokemon.name|title }}
                                             </span>
                                         </a>
                                     </li>

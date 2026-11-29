@@ -41,14 +41,14 @@
                 {% endif %}
             </div>
 
-            {% if page %}
+            {% if page and page.paginator.count %}
                 <ul class="pokemon-grid">
                 {% for item in page %}
                     <li class="pokemon-card">
                         <span class="card-ornament" aria-hidden="true">✧</span>
-                        <a class="pokemon-link" href="{% url 'pokemon_detail' item.name %}">
+                        <a class="pokemon-link" href="{% url 'pokemon_detail' item.pokedex_id %}">
                             <span class="pokemon-image-frame">
-                                <img src="{{ item.image }}" alt="" loading="lazy">
+                                <img src="{{ item.image_url }}" alt="" loading="lazy">
                             </span>
                             <span class="pokemon-card-footer">
                                 <span class="pokemon-name">{{ item.name|title }}</span>
@@ -78,15 +78,20 @@
                     <span></span>
                 {% endif %}
                 </nav>
+            {% elif page %}
+                <p class="empty-state">
+                    Les données ne sont pas encore importées.
+                    Lancez <code>python manage.py import_pokemon</code> dans un terminal.
+                </p>
         {% else %}
             {% if pokemon_list %}
                 <ul class="pokemon-grid">
                     {% for item in pokemon_list %}
                     <li class="pokemon-card">
                         <span class="card-ornament" aria-hidden="true">✧</span>
-                        <a class="pokemon-link" href="{% url 'pokemon_detail' item.name %}">
+                        <a class="pokemon-link" href="{% url 'pokemon_detail' item.pokedex_id %}">
                             <span class="pokemon-image-frame">
-                                <img src="{{ item.image }}" alt="" loading="lazy">
+                                <img src="{{ item.image_url }}" alt="" loading="lazy">
                             </span>
                             <span class="pokemon-card-footer">
                                 <span class="pokemon-name">{{ item.name|title }}</span>
@@ -97,7 +102,14 @@
                     {% endfor %}
                 </ul>
             {% elif query %}
-                <p class="empty-state">Aucune créature ne correspond à cette recherche.</p>
+                {% if has_pokemon %}
+                    <p class="empty-state">Aucune créature ne correspond à cette recherche.</p>
+                {% else %}
+                    <p class="empty-state">
+                        Les données ne sont pas encore importées.
+                        Lancez <code>python manage.py import_pokemon</code> dans un terminal.
+                    </p>
+                {% endif %}
             {% endif %}
         {% endif %}
         </section>
