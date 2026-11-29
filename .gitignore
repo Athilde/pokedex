@@ -8,3 +8,4 @@ __pycache__/
 # Données locales Django
 /db.sqlite3
 /media/
+docs/

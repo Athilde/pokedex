@@ -43,7 +43,7 @@
                 {% if page %}
                     <span class="result-count">{{ page.paginator.count }} créatures</span>
                 {% elif query %}
-                    <span class="result-count">{{ pokemon_list|length }} résultat{{ pokemon_list|length|pluralize:"s" }}</span>
+                    <span class="result-count">{{ pokemonList|length }} résultat{{ pokemonList|length|pluralize:"s" }}</span>
                 {% endif %}
             </div>
 
@@ -90,9 +90,9 @@
                     Lancez <code>python manage.py import_pokemon</code> dans un terminal.
                 </p>
         {% else %}
-            {% if pokemon_list %}
+            {% if pokemonList %}
                 <ul class="pokemon-grid">
-                    {% for item in pokemon_list %}
+                    {% for item in pokemonList %}
                     <li class="pokemon-card">
                         <span class="card-ornament" aria-hidden="true">✧</span>
                         <a class="pokemon-link" href="{% url 'pokemon_detail' item.pokedex_id %}">
@@ -108,7 +108,7 @@
                     {% endfor %}
                 </ul>
             {% elif query %}
-                {% if has_pokemon %}
+                {% if hasPokemon %}
                     <p class="empty-state">Aucune créature ne correspond à cette recherche.</p>
                 {% else %}
                     <p class="empty-state">

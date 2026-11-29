@@ -5,18 +5,18 @@ from .models import Pokemon, Team, TeamMember
 
 
 class BattleSetupForm(forms.Form):
-    player_team = forms.ModelChoiceField(
+    playerTeam = forms.ModelChoiceField(
         queryset=Team.objects.none(),
         label="Votre équipe",
     )
-    ai_mode = forms.ChoiceField(
+    aiMode = forms.ChoiceField(
         choices=(
             ("existing", "Choisir une équipe IA existante"),
             ("random", "Créer une équipe IA aléatoire"),
         ),
         label="Équipe adverse",
     )
-    ai_team = forms.ModelChoiceField(
+    aiTeam = forms.ModelChoiceField(
         queryset=Team.objects.none(),
         required=False,
         label="Équipe IA",
@@ -24,25 +24,25 @@ class BattleSetupForm(forms.Form):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["player_team"].queryset = Team.objects.filter(is_ai=False)
-        self.fields["ai_team"].queryset = Team.objects.filter(is_ai=True)
+        self.fields["playerTeam"].queryset = Team.objects.filter(is_ai=False)
+        self.fields["aiTeam"].queryset = Team.objects.filter(is_ai=True)
 
     def clean(self):
-        cleaned_data = super().clean()
+        cleanedData = super().clean()
         if (
-            cleaned_data.get("ai_mode") == "existing"
-            and not cleaned_data.get("ai_team")
+            cleanedData.get("aiMode") == "existing"
+            and not cleanedData.get("aiTeam")
         ):
-            self.add_error("ai_team", "Choisissez une équipe IA.")
-        return cleaned_data
+            self.add_error("aiTeam", "Choisissez une équipe IA.")
+        return cleanedData
 
 
 class TwoPlayerBattleSetupForm(forms.Form):
-    team_one = forms.ModelChoiceField(
+    teamOne = forms.ModelChoiceField(
         queryset=Team.objects.none(),
         label="Équipe du joueur 1",
     )
-    team_two = forms.ModelChoiceField(
+    teamTwo = forms.ModelChoiceField(
         queryset=Team.objects.none(),
         label="Équipe du joueur 2",
     )
@@ -50,43 +50,43 @@ class TwoPlayerBattleSetupForm(forms.Form):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         teams = Team.objects.filter(is_ai=False)
-        self.fields["team_one"].queryset = teams
-        self.fields["team_two"].queryset = teams
+        self.fields["teamOne"].queryset = teams
+        self.fields["teamTwo"].queryset = teams
 
 
 class TeamForm(forms.Form):
     name = forms.CharField(label="Nom de l’équipe", max_length=100)
-    owner_name = forms.CharField(
+    ownerName = forms.CharField(
         label="Nom du propriétaire",
         max_length=100,
         initial="Joueur",
     )
 
-    pokemon_1 = forms.IntegerField(
+    pokemon1 = forms.IntegerField(
         label="Pokémon 1 — numéro Pokédex",
         min_value=1,
         max_value=251,
         widget=forms.NumberInput(attrs={"placeholder": "1 à 251"}),
     )
-    pokemon_2 = forms.IntegerField(
+    pokemon2 = forms.IntegerField(
         label="Pokémon 2 — numéro Pokédex",
         min_value=1,
         max_value=251,
         widget=forms.NumberInput(attrs={"placeholder": "1 à 251"}),
     )
-    pokemon_3 = forms.IntegerField(
+    pokemon3 = forms.IntegerField(
         label="Pokémon 3 — numéro Pokédex",
         min_value=1,
         max_value=251,
         widget=forms.NumberInput(attrs={"placeholder": "1 à 251"}),
     )
-    pokemon_4 = forms.IntegerField(
+    pokemon4 = forms.IntegerField(
         label="Pokémon 4 — numéro Pokédex",
         min_value=1,
         max_value=251,
         widget=forms.NumberInput(attrs={"placeholder": "1 à 251"}),
     )
-    pokemon_5 = forms.IntegerField(
+    pokemon5 = forms.IntegerField(
         label="Pokémon 5 — numéro Pokédex",
         min_value=1,
         max_value=251,
@@ -101,46 +101,45 @@ class TeamForm(forms.Form):
         if team and not self.is_bound:
             members = list(team.members.order_by("position"))
             self.initial["name"] = team.name
-            self.initial["owner_name"] = team.owner_name
+            self.initial["ownerName"] = team.owner_name
             for member in members:
-                self.initial[f"pokemon_{member.position}"] = (
+                self.initial[f"pokemon{member.position}"] = (
                     member.pokemon.pokedex_id
                 )
 
     # Validates that selected Pokémon are imported and do not appear twice.
     def clean(self):
-        cleaned_data = super().clean()
-        selected_ids = []
+        cleanedData = super().clean()
+        selectedIds = []
         for position in range(1, 6):
-            pokemon_id = cleaned_data.get(f"pokemon_{position}")
-            if pokemon_id:
-                selected_ids.append(pokemon_id)
+            pokemonId = cleanedData.get(f"pokemon{position}")
+            if pokemonId:
+                selectedIds.append(pokemonId)
 
-        imported_ids = set(
-            Pokemon.objects.filter(pokedex_id__in=selected_ids)
+        importedIds = set(
+            Pokemon.objects.filter(pokedex_id__in=selectedIds)
             .exclude(name="")
             .values_list("pokedex_id", flat=True)
         )
 
         # Reject duplicates and Pokémon that have not been imported yet.
         for position in range(1, 6):
-            field_name = f"pokemon_{position}"
-            pokedex_id = cleaned_data.get(field_name)
-            if not pokedex_id:
+            fieldName = f"pokemon{position}"
+            pokemonId = cleanedData.get(fieldName)
+            if not pokemonId:
                 continue
-            if selected_ids.count(pokedex_id) > 1:
+            if selectedIds.count(pokemonId) > 1:
                 self.add_error(
-                    field_name,
+                    fieldName,
                     "Un Pokémon ne peut apparaître qu’une seule fois.",
                 )
-            elif pokedex_id not in imported_ids:
+            elif pokemonId not in importedIds:
                 self.add_error(
-                    field_name,
+                    fieldName,
                     "Ce Pokémon n’est pas encore importé. "
-                    "Lancez « python manage.py import_pokemon ».",
                 )
 
-        return cleaned_data
+        return cleanedData
 
     # Saves the team and its five members as one database transaction.
     @transaction.atomic
@@ -150,13 +149,13 @@ class TeamForm(forms.Form):
 
         team = self.team or Team()
         team.name = self.cleaned_data["name"]
-        team.owner_name = self.cleaned_data["owner_name"]
+        team.owner_name = self.cleaned_data["ownerName"]
         team.save()
 
         team.members.all().delete()
         for position in range(1, 6):
-            pokedex_id = self.cleaned_data[f"pokemon_{position}"]
-            pokemon = Pokemon.objects.get(pokedex_id=pokedex_id)
+            pokemonId = self.cleaned_data[f"pokemon{position}"]
+            pokemon = Pokemon.objects.get(pokedex_id=pokemonId)
             TeamMember.objects.create(
                 team=team,
                 pokemon=pokemon,

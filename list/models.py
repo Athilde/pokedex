@@ -37,7 +37,7 @@ class Team(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     # Returns the ordered team members, or rejects an incomplete team before battle.
-    def get_members_for_battle(self):
+    def getMembersForBattle(self):
         members = list(
             self.members.select_related("pokemon").order_by("position")
         )
@@ -77,13 +77,13 @@ class TeamMember(models.Model):
         if not self.team_id:
             return
 
-        other_members = TeamMember.objects.filter(team_id=self.team_id)
+        otherMembers = TeamMember.objects.filter(team_id=self.team_id)
         if self.pk:
-            other_members = other_members.exclude(pk=self.pk)
+            otherMembers = otherMembers.exclude(pk=self.pk)
 
         if (
             self.pokemon_id
-            and other_members.filter(pokemon_id=self.pokemon_id).exists()
+            and otherMembers.filter(pokemon_id=self.pokemon_id).exists()
         ):
             raise ValidationError(
                 {"pokemon": "This Pokémon is already in the team."}
@@ -91,7 +91,7 @@ class TeamMember(models.Model):
 
         if (
             self.position
-            and other_members.filter(position=self.position).exists()
+            and otherMembers.filter(position=self.position).exists()
         ):
             raise ValidationError(
                 {"position": "This position is already occupied."}

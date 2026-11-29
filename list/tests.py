@@ -9,57 +9,57 @@ from .models import Pokemon, Team, TeamMember
 class TeamMemberTests(TestCase):
     def setUp(self):
         self.team = Team.objects.create(name="Test team")
-        self.first_pokemon = Pokemon.objects.create(pokedex_id=1)
-        self.second_pokemon = Pokemon.objects.create(pokedex_id=2)
+        self.firstPokemon = Pokemon.objects.create(pokedex_id=1)
+        self.secondPokemon = Pokemon.objects.create(pokedex_id=2)
 
-    def test_team_rejects_duplicate_pokemon(self):
+    def testTeamRejectsDuplicatePokemon(self):
         TeamMember.objects.create(
             team=self.team,
-            pokemon=self.first_pokemon,
+            pokemon=self.firstPokemon,
             position=1,
         )
 
         with self.assertRaises(ValidationError):
             TeamMember.objects.create(
                 team=self.team,
-                pokemon=self.first_pokemon,
+                pokemon=self.firstPokemon,
                 position=2,
             )
 
-    def test_team_rejects_occupied_position(self):
+    def testTeamRejectsOccupiedPosition(self):
         TeamMember.objects.create(
             team=self.team,
-            pokemon=self.first_pokemon,
+            pokemon=self.firstPokemon,
             position=1,
         )
 
         with self.assertRaises(ValidationError):
             TeamMember.objects.create(
                 team=self.team,
-                pokemon=self.second_pokemon,
+                pokemon=self.secondPokemon,
                 position=1,
             )
 
-    def test_battle_requires_exactly_five_members(self):
+    def testBattleRequiresExactlyFiveMembers(self):
         with self.assertRaises(ValidationError):
-            self.team.get_members_for_battle()
+            self.team.getMembersForBattle()
 
-        pokedex_ids = [
-            self.first_pokemon.pokedex_id,
-            self.second_pokemon.pokedex_id,
+        pokedexIds = [
+            self.firstPokemon.pokedex_id,
+            self.secondPokemon.pokedex_id,
             3,
             4,
             5,
         ]
-        for position, pokedex_id in enumerate(pokedex_ids, start=1):
-            pokemon, _ = Pokemon.objects.get_or_create(pokedex_id=pokedex_id)
+        for position, pokedexId in enumerate(pokedexIds, start=1):
+            pokemon, _ = Pokemon.objects.get_or_create(pokedex_id=pokedexId)
             TeamMember.objects.create(
                 team=self.team,
                 pokemon=pokemon,
                 position=position,
             )
 
-        members = self.team.get_members_for_battle()
+        members = self.team.getMembersForBattle()
         self.assertEqual(len(members), 5)
         self.assertEqual(
             [member.position for member in members],
@@ -69,29 +69,29 @@ class TeamMemberTests(TestCase):
 
 class TeamViewsTests(TestCase):
     def setUp(self):
-        for pokedex_id in range(1, 7):
+        for pokedexId in range(1, 7):
             Pokemon.objects.create(
-                pokedex_id=pokedex_id,
-                name=f"pokemon-{pokedex_id}",
+                pokedex_id=pokedexId,
+                name=f"pokemon-{pokedexId}",
             )
 
-    def team_data(self, **overrides):
+    def teamData(self, **overrides):
         data = {
             "name": "Équipe test",
-            "owner_name": "Joueur",
-            "pokemon_1": 1,
-            "pokemon_2": 2,
-            "pokemon_3": 3,
-            "pokemon_4": 4,
-            "pokemon_5": 5,
+            "ownerName": "Joueur",
+            "pokemon1": 1,
+            "pokemon2": 2,
+            "pokemon3": 3,
+            "pokemon4": 4,
+            "pokemon5": 5,
         }
         data.update(overrides)
         return data
 
-    def test_create_and_list_team_cards(self):
+    def testCreateAndListTeamCards(self):
         response = self.client.post(
             "/teams/create/",
-            self.team_data(),
+            self.teamData(),
         )
 
         self.assertRedirects(response, "/teams/")
@@ -102,20 +102,20 @@ class TeamViewsTests(TestCase):
         self.assertContains(response, "Équipe test")
         self.assertContains(response, "Pokemon-1")
 
-    def test_create_rejects_duplicate_pokemon(self):
+    def testCreateRejectsDuplicatePokemon(self):
         response = self.client.post(
             "/teams/create/",
-            self.team_data(pokemon_2=1),
+            self.teamData(pokemon2=1),
         )
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(Team.objects.count(), 0)
         self.assertContains(response, "Un Pokémon ne peut apparaître qu’une seule fois.")
 
-    def test_edit_replaces_team_members(self):
+    def testEditReplacesTeamMembers(self):
         team = Team.objects.create(name="Ancienne équipe")
-        for position, pokedex_id in enumerate(range(1, 6), start=1):
-            pokemon = Pokemon.objects.get(pokedex_id=pokedex_id)
+        for position, pokedexId in enumerate(range(1, 6), start=1):
+            pokemon = Pokemon.objects.get(pokedex_id=pokedexId)
             TeamMember.objects.create(
                 team=team,
                 pokemon=pokemon,
@@ -124,7 +124,7 @@ class TeamViewsTests(TestCase):
 
         response = self.client.post(
             f"/teams/{team.pk}/edit/",
-            self.team_data(name="Nouvelle équipe", pokemon_1=6),
+            self.teamData(name="Nouvelle équipe", pokemon1=6),
         )
 
         self.assertRedirects(response, "/teams/")
@@ -139,7 +139,7 @@ class TeamViewsTests(TestCase):
             [6, 2, 3, 4, 5],
         )
 
-    def test_delete_requires_confirmation_then_removes_team(self):
+    def testDeleteRequiresConfirmationThenRemovesTeam(self):
         team = Team.objects.create(name="À supprimer")
 
         response = self.client.get(f"/teams/{team.pk}/delete/")
@@ -152,7 +152,7 @@ class TeamViewsTests(TestCase):
 
 
 class PokemonStorageTests(TestCase):
-    def test_listing_search_and_detail_use_stored_data(self):
+    def testListingSearchAndDetailUseStoredData(self):
         Pokemon.objects.create(
             pokedex_id=1,
             name="bulbasaur",
@@ -180,9 +180,9 @@ class PokemonStorageTests(TestCase):
 
 class ImportPokemonCommandTests(TestCase):
     @patch("list.management.commands.import_pokemon.requests.get")
-    def test_import_command_updates_pokemon_without_replacing_primary_key(
+    def testImportCommandUpdatesPokemonWithoutReplacingPrimaryKey(
         self,
-        mock_get,
+        mockGet,
     ):
         existing = Pokemon.objects.create(pokedex_id=1)
         response = Mock()
@@ -204,7 +204,7 @@ class ImportPokemonCommandTests(TestCase):
             ],
             "cries": {"latest": "https://example.com/bulbasaur.ogg"},
         }
-        mock_get.return_value = response
+        mockGet.return_value = response
 
         call_command("import_pokemon", limit=1)
 
@@ -214,7 +214,7 @@ class ImportPokemonCommandTests(TestCase):
         self.assertEqual(existing.types, ["grass"])
         self.assertEqual(existing.stats, {"hp": 45})
         self.assertEqual(existing.cry_url, "https://example.com/bulbasaur.ogg")
-        mock_get.assert_called_once_with(
+        mockGet.assert_called_once_with(
             "https://pokeapi.co/api/v2/pokemon/1/",
             timeout=15,
         )
