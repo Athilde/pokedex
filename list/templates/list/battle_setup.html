@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'list/css/style.css' %}">
+    <title>Préparer un combat - Le bestiaire</title>
+</head>
+<body class="page">
+    <main class="site-shell">
+        <header class="detail-header">
+            <a class="brand" href="{% url 'pokemon_list' %}">
+                <span class="brand-mark" aria-hidden="true">✦</span>
+                <span>Le bestiaire</span>
+            </a>
+            <a class="back-link" href="{% url 'team_list' %}">← Retour aux équipes</a>
+        </header>
+
+        <section class="content-panel team-form-panel" aria-labelledby="battle-setup-title">
+            <p class="eyebrow">À vos Poké Balls</p>
+            <h1 id="battle-setup-title">Préparer un combat</h1>
+            <p class="team-form-intro">
+                Choisissez une équipe de cinq Pokémon. Le combat se joue un Pokémon
+                contre un ; après chaque tour, l’IA répond automatiquement.
+            </p>
+
+            {% if not hasPlayerTeams %}
+                <p class="empty-state">
+                    Vous n’avez pas encore d’équipe. Créez-en une avant de combattre.
+                    <a href="{% url 'team_create' %}">Créer une équipe</a>
+                </p>
+            {% endif %}
+
+            <form method="post" class="team-form">
+                {% csrf_token %}
+                {% if form.non_field_errors %}
+                    <div class="form-errors" role="alert">{{ form.non_field_errors }}</div>
+                {% endif %}
+
+                <div class="team-form-field">
+                    {{ form.player_team.label_tag }}
+                    {{ form.player_team }}
+                    {{ form.player_team.errors }}
+                </div>
+                <div class="team-form-field">
+                    {{ form.ai_mode.label_tag }}
+                    {{ form.ai_mode }}
+                    {{ form.ai_mode.errors }}
+                </div>
+                <div class="team-form-field">
+                    {{ form.ai_team.label_tag }}
+                    {{ form.ai_team }}
+                    {{ form.ai_team.errors }}
+                    <small>
+                        {% if hasAiTeams %}
+                            Choisissez une équipe IA enregistrée ou générez-en
+                            une nouvelle à partir des Pokémon importés.
+                        {% else %}
+                            Aucune équipe IA n’est enregistrée ; vous pouvez en
+                            générer une automatiquement.
+                        {% endif %}
+                    </small>
+                </div>
+
+                <div class="team-actions">
+                    <button type="submit" {% if not hasPlayerTeams %}disabled{% endif %}>
+                        Lancer le combat
+                    </button>
+                    <a class="button button--secondary" href="{% url 'team_list' %}">
+                        Annuler
+                    </a>
+                </div>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

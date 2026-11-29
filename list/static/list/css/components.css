@@ -85,6 +85,12 @@ button:hover,
     transform: translateY(-1px);
 }
 
+button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+}
+
 .section-heading {
     display: flex;
     align-items: end;
@@ -272,6 +278,12 @@ button:hover,
     margin-bottom: 20px;
 }
 
+.team-list-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
 .team-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
@@ -425,7 +437,8 @@ button:hover,
     font-weight: 700;
 }
 
-.team-form-field input {
+.team-form-field input,
+.team-form-field select {
     width: 100%;
     min-height: 44px;
     padding: 10px 12px;
@@ -436,7 +449,8 @@ button:hover,
     font: inherit;
 }
 
-.team-form-field input:focus {
+.team-form-field input:focus,
+.team-form-field select:focus {
     outline: 2px solid rgba(161, 111, 44, 0.42);
     outline-offset: 1px;
 }
@@ -448,6 +462,135 @@ button:hover,
     color: #9c3d2c;
     font-size: 0.82rem;
     font-weight: 400;
+}
+
+.team-form-field small {
+    color: var(--muted-ink);
+    font-size: 0.8rem;
+    font-weight: 400;
+}
+
+.battle-panel h1 {
+    margin: 0 0 20px;
+    color: var(--forest-dark);
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 400;
+}
+
+.battle-result,
+.battle-turn-status,
+.battle-message {
+    margin: 0 0 18px;
+    padding: 12px 15px;
+    border-radius: 8px;
+    color: var(--forest-dark);
+    background: rgba(53, 90, 70, 0.1);
+}
+
+.battle-result {
+    font-weight: 700;
+}
+
+.battle-message {
+    color: #853d31;
+    background: rgba(156, 73, 57, 0.1);
+}
+
+.battle-teams {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.battle-team {
+    min-width: 0;
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: rgba(246, 233, 206, 0.55);
+}
+
+.battle-team h2 {
+    margin: 0;
+    color: var(--forest-dark);
+    font-family: "Marcellus", Georgia, serif;
+    font-size: 1.4rem;
+    font-weight: 400;
+    overflow-wrap: anywhere;
+}
+
+.battle-owner {
+    margin: 5px 0 14px;
+    color: var(--muted-ink);
+    font-size: 0.85rem;
+}
+
+.battle-roster {
+    display: grid;
+    gap: 9px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.battle-fighter {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding: 8px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.5);
+}
+
+.battle-fighter--active {
+    border-color: var(--gold);
+}
+
+.battle-fighter--defeated {
+    opacity: 0.55;
+}
+
+.battle-fighter > img {
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
+    object-fit: contain;
+}
+
+.battle-fighter-info {
+    display: grid;
+    min-width: 0;
+    flex: 1;
+    gap: 4px;
+    color: var(--forest-dark);
+}
+
+.battle-fighter-info strong {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    overflow-wrap: anywhere;
+}
+
+.battle-fighter-info progress {
+    width: 100%;
+    height: 10px;
+    accent-color: var(--forest);
+}
+
+.battle-fighter-info small,
+.battle-active-label {
+    color: var(--muted-ink);
+    font-size: 0.75rem;
+    font-weight: 400;
+}
+
+.battle-turn-form {
+    display: flex;
+    justify-content: center;
+    margin: 22px 0;
 }
 
 .pokemon-fields {

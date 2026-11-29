@@ -20,6 +20,10 @@
         grid-template-columns: 1fr;
     }
 
+    .battle-teams {
+        grid-template-columns: 1fr;
+    }
+
     .team-card {
         padding: 16px;
     }

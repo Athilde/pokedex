@@ -1,10 +1,45 @@
+import random
 from typing import Optional
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
 
-from .models import Battle, BattlePokemon, BattleTurn, Team
+from .models import Battle, BattlePokemon, BattleTurn, Pokemon, Team, TeamMember
+
+
+# Creates and saves a random AI team using Pokémon stored in the database.
+@transaction.atomic
+def createRandomAiTeam() -> Team:
+    eligiblePokemon = [
+        pokemon
+        for pokemon in Pokemon.objects.exclude(name="").order_by("pokedex_id")
+        if all(
+            type(pokemon.stats.get(statName)) is int
+            and pokemon.stats[statName] > 0
+            for statName in ("hp", "attack", "defense")
+        )
+    ]
+
+    if len(eligiblePokemon) < 5:
+        raise ValidationError(
+            "At least five imported Pokémon with valid stats are required."
+        )
+
+    selectedPokemon = random.sample(eligiblePokemon, 5)
+    aiTeam = Team.objects.create(
+        name="Équipe IA aléatoire",
+        owner_name="IA",
+        is_ai=True,
+    )
+    for position, pokemon in enumerate(selectedPokemon, start=1):
+        TeamMember.objects.create(
+            team=aiTeam,
+            pokemon=pokemon,
+            position=position,
+        )
+
+    return aiTeam
 
 
 # Creates a battle and snapshots both teams' five fighters.

@@ -33,6 +33,7 @@ class Pokemon(models.Model):
 class Team(models.Model):
     name = models.CharField(max_length=100)
     owner_name = models.CharField(max_length=100, default="Joueur")
+    is_ai = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     # Returns the ordered team members, or rejects an incomplete team before battle.

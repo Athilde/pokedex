@@ -4,6 +4,39 @@ from django.db import transaction
 from .models import Pokemon, Team, TeamMember
 
 
+class BattleSetupForm(forms.Form):
+    player_team = forms.ModelChoiceField(
+        queryset=Team.objects.none(),
+        label="Votre équipe",
+    )
+    ai_mode = forms.ChoiceField(
+        choices=(
+            ("existing", "Choisir une équipe IA existante"),
+            ("random", "Créer une équipe IA aléatoire"),
+        ),
+        label="Équipe adverse",
+    )
+    ai_team = forms.ModelChoiceField(
+        queryset=Team.objects.none(),
+        required=False,
+        label="Équipe IA",
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["player_team"].queryset = Team.objects.filter(is_ai=False)
+        self.fields["ai_team"].queryset = Team.objects.filter(is_ai=True)
+
+    def clean(self):
+        cleaned_data = super().clean()
+        if (
+            cleaned_data.get("ai_mode") == "existing"
+            and not cleaned_data.get("ai_team")
+        ):
+            self.add_error("ai_team", "Choisissez une équipe IA.")
+        return cleaned_data
+
+
 class TeamForm(forms.Form):
     name = forms.CharField(label="Nom de l’équipe", max_length=100)
     owner_name = forms.CharField(

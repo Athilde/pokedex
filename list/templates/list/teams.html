@@ -23,7 +23,12 @@
                     <p class="eyebrow">Les escouades</p>
                     <h1 id="teams-title">Mes équipes Pokémon</h1>
                 </div>
-                <a class="button" href="{% url 'team_create' %}">Créer une équipe</a>
+                <div class="team-list-actions">
+                    <a class="button button--secondary" href="{% url 'battle_create' %}">
+                        Combattre l’IA
+                    </a>
+                    <a class="button" href="{% url 'team_create' %}">Créer une équipe</a>
+                </div>
             </div>
 
             {% if teams %}

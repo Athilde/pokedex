@@ -20,6 +20,9 @@
             <a class="button button--secondary team-nav-link" href="{% url 'team_list' %}">
                 Gérer mes équipes
             </a>
+            <a class="button button--secondary team-nav-link" href="{% url 'battle_create' %}">
+                Combattre l’IA
+            </a>
 
             <form class="search-form" action="{% url 'pokemon_search' %}" method="get">
                 <label class="visually-hidden" for="search">Rechercher par nom ou numéro</label>
