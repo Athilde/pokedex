@@ -117,9 +117,6 @@ Ouvrez ensuite <http://127.0.0.1:8000/>.
 
 ## Organisation du code
 
-Pour comprendre le rôle de chaque fonction et savoir où elle est appelée,
-consultez le [guide de lecture du code](docs/guide-code.md).
-
 - `pokedex/` contient la configuration Django et les routes du projet.
 - `list/models.py` définit les Pokémon, les équipes et les données de combat.
 - `list/views.py` gère les pages, les équipes et les combats.
