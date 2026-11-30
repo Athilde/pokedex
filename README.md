@@ -55,41 +55,12 @@ conservé côté serveur dans la table `Battle`, et non dans JavaScript.
 Depuis le dossier du projet, créez un environnement virtuel et installez les
 dépendances :
 
-```bash
-python -m venv .venv
-```
-
-Activation de l’environnement virtuel :
-
-```bash
-# macOS ou Linux
-source .venv/bin/activate
-
-# Windows
-.venv\Scripts\activate
-```
-
-Installation de Django et Requests :
-
-```bash
-python -m pip install Django==4.2.30 requests
-```
-
 Préparation de la base et import des Pokémon :
 
 ```bash
 python manage.py migrate
 python manage.py import_pokemon
 ```
-
-La commande importe les 251 premiers Pokémon par défaut. Pour en importer moins :
-
-```bash
-python manage.py import_pokemon --limit 25
-```
-
-L’import nécessite une connexion Internet. Une fois les données enregistrées,
-l’application les lit depuis SQLite.
 
 Démarrage du serveur de développement :
 
