@@ -4,6 +4,12 @@ Application web développée avec Django pour consulter les 251 premiers Pokémo
 partir des données importées depuis [PokeAPI](https://pokeapi.co/), créer des
 équipes de cinq Pokémon et jouer des combats contre une IA ou un autre joueur.
 
+## Auteurs
+
+Projet réalisé par :
+- Mathilde Simonin
+- Matthieu Monnier
+
 ## Fonctionnalités
 
 - Affichage des Pokémon par pages.
